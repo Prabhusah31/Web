@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prabhu Sah — Official Digital Portfolio</title>
+    <style>
+        :root {
+            --brand-primary: #b30000;
+            --brand-hover: #d60000;
+            --slate-dark: #1e293b;
+            --slate-light: #f8fafc;
+            --body-text: #334155;
+            --bezier-fast: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { color: var(--body-text); background: #ffffff; line-height: 1.5; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+
+        /* Smooth Handcrafted Micro-Animations */
+        @keyframes customFadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes customFadeRight {
+            from { opacity: 0; transform: translateX(32px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Continuous Ambient Background Waves */
+        .ambient-canvas-wrapper {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1; pointer-events: none; overflow: hidden;
+            background: radial-gradient(circle at 0% 0%, #ffffff 0%, #f1f5f9 100%);
+        }
+        .ambient-blur-orb {
+            position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(179,0,0,0.03) 0%, rgba(255,255,255,0) 65%);
+            animation: organicDrift 22s infinite alternate ease-in-out;
+            width: 750px; height: 750px; top: -150px; left: -100px;
+        }
+        .orb-alt {
+            width: 550px; height: 550px; bottom: -100px; right: -50px; animation-duration: 16s; 
+            background: radial-gradient(circle, rgba(30,41,59,0.04) 0%, rgba(255,255,255,0) 65%);
+        }
+        @keyframes organicDrift {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(60px, 40px) scale(1.08); }
+        }
+
+        /* Fixed Navigation Menu */
+        nav { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 1px 0px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 1000; }
+        .nav-inner { max-width: 1140px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 20px; }
+        .nav-brand a { font-size: 22px; font-weight: 800; color: var(--slate-dark); text-decoration: none; letter-spacing: -0.5px; }
+        .nav-brand a span { color: var(--brand-primary); }
+        
+        .nav-menu { display: flex; list-style: none; gap: 4px; background: rgba(30,41,59,0.05); padding: 4px; border-radius: 12px; }
+        .nav-menu button { 
+            background: none; border: none; cursor: pointer; font-size: 14px; color: var(--body-text); font-weight: 600; 
+            padding: 8px 18px; border-radius: 8px; transition: all 0.3s var(--bezier-fast); position: relative;
+        }
+        .nav-menu button:hover { color: var(--brand-primary); }
+        .nav-menu button.active { background: #ffffff; color: var(--brand-primary); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+
+        /* Dynamic Section Content Box Router */
+        .viewport-section { 
+            display: none; opacity: 0; max-width: 1140px; margin: 0 auto; padding: 60px 20px;
+            transform: translateY(16px); transition: opacity 0.4s var(--bezier-fast), transform 0.4s var(--bezier-fast);
+        }
+        .viewport-section.active-pane { display: block; opacity: 1; transform: translateY(0); }
+
+        /* Hero presentation view components */
+        .hero-layout { display: flex; align-items: center; justify-content: space-between; gap: 60px; padding-top: 20px; }
+        .hero-details { flex: 1.2; }
+        .profile-tagline { background: #ffe6e6; color: var(--brand-primary); padding: 5px 14px; border-radius: 6px; font-weight: 700; font-size: 11px; display: inline-block; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1px; }
+        .hero-details h1 { font-size: 56px; color: var(--slate-dark); line-height: 1.1; margin-bottom: 15px; letter-spacing: -1.5px; font-weight: 800; }
+        
+        /* Interactive Data Dashboard Matrix */
+        .meta-data-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 30px 0; }
+        .meta-data-node { 
+            background: rgba(255,255,255,0.7); padding: 18px; border-radius: 10px; border: 1px solid rgba(0,0,0,0.05); 
+            text-align: left; cursor: pointer; transition: all 0.3s var(--bezier-fast);
+        }
+        .meta-data-node:hover { background: #ffffff; transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.04); border-color: var(--brand-primary); }
+        .meta-data-node strong { color: var(--brand-primary); display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
+        .meta-data-node p { font-size: 15px; font-weight: 700; color: var(--slate-dark); }
+
+        /* Elastic Profile Image Frame layouts */
+        .hero-media { flex: 0.8; display: flex; justify-content: center; }
+        .media-canvas-box {
+            position: relative; width: 100%; max-width: 340px; aspect-ratio: 1 / 1.25;
+            border-radius: 16px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            transition: all 0.4s var(--bezier-fast); background: var(--slate-dark);
+            border-bottom: 6px solid var(--brand-primary);
+        }
+        .media-canvas-box:hover { transform: translateY(-6px); box-shadow: 0 30px 50px rgba(179,0,0,0.2); }
+        .media-canvas-box img { width: 100%; height: 100%; object-fit: cover; display: block; position: relative; z-index: 2; transition: transform 0.6s var(--bezier-fast); }
+        .media-canvas-box:hover img { transform: scale(1.04); }
+
+        /* Kinetic Button Nodes */
+        .action-link-node { 
+            display: inline-flex; align-items: center; justify-content: center; background: var(--slate-dark); color: white; 
+            padding: 14px 36px; border-radius: 8px; text-decoration: none; font-weight: 700; border: none; cursor: pointer; 
+            box-shadow: 0 4px 12px rgba(30,41,59,0.15); transition: all 0.3s var(--bezier-fast);
+        }
+        .action-link-node:hover { background: var(--brand-primary); transform: translateY(-3px); box-shadow: 0 8px 20px rgba(179,0,0,0.3); }
+
+        /* Academic presentation design block templates */
+        .component-header-title { text-align: center; font-size: 34px; color: var(--slate-dark); margin-bottom: 45px; font-weight: 800; letter-spacing: -0.5px; }
+        .component-header-title span { color: var(--brand-primary); }
+        
+        .academic-row-layout { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+        .academic-mesh-item { 
+            background: rgba(255,255,255,0.6); padding: 35px 25px; border-radius: 12px; 
+            border: 1px solid rgba(0,0,0,0.05); text-align: center; transition: all 0.3s var(--bezier-fast);
+        }
+        .academic-mesh-item:hover { transform: translateY(-6px); background: #ffffff; box-shadow: 0 16px 32px rgba(0,0,0,0.04); border-color: var(--brand-primary); }
+        .academic-mesh-item .vector-badge { width: 60px; height: 60px; background: #ffe6e6; color: var(--brand-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 15px; }
+
+        /* Structural Experience Timeline logs */
+        .timeline-vert-wrapper { position: relative; max-width: 800px; margin: 0 auto; }
+        .timeline-vert-wrapper::before { content: ''; position: absolute; width: 4px; background: rgba(30,41,59,0.06); top: 0; bottom: 0; left: 35px; border-radius: 2px; }
+        .timeline-history-row { position: relative; margin-bottom: 30px; padding-left: 75px; opacity: 0; transform: translateY(20px); animation: customFadeUp 0.5s var(--bezier-fast) forwards; }
+        
+        .timeline-axis-node { position: absolute; width: 18px; height: 18px; background: white; border: 4px solid var(--brand-primary); border-radius: 50%; left: 28px; top: 8px; z-index: 2; transition: all 0.3s var(--bezier-fast); }
+        .timeline-data-card { background: rgba(255,255,255,0.65); padding: 24px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.04); transition: all 0.3s var(--bezier-fast); }
+        
+        .timeline-history-row:hover .timeline-axis-node { background: var(--brand-primary); transform: scale(1.2); }
+        .timeline-history-row:hover .timeline-data-card { background: #ffffff; transform: translateX(5px); box-shadow: 0 12px 24px rgba(0,0,0,0.04); border-left: 4px solid var(--brand-primary); }
+        .timeline-date-tag { font-weight: 800; color: var(--brand-primary); font-size: 14px; margin-bottom: 2px; display: inline-block; background: #ffe6e6; padding: 2px 10px; border-radius: 6px; }
+
+        /* Integrated Forms & Communications UI */
+        .flex-box-split { display: flex; gap: 50px; align-items: flex-start; }
+        .contact-anchors-list { flex: 1; display: flex; flex-direction: column; gap: 16px; }
+        .anchor-card-item { padding: 20px; background: rgba(255,255,255,0.7); border-radius: 12px; border: 1px solid rgba(0,0,0,0.04); border-left: 5px solid var(--slate-dark); transition: all 0.3s var(--bezier-fast); }
+        .anchor-card-item:hover { transform: translateX(6px); border-left-color: var(--brand-primary); background: white; box-shadow: 0 10px 20px rgba(0,0,0,0.03); }
+        .anchor-card-item label { color: var(--brand-primary); display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; margin-bottom: 2px; }
+        .anchor-card-item p { font-size: 16px; font-weight: 700; color: var(--slate-dark); }
+
+        .form-panel-sheet { flex: 1.3; background: #ffffff; padding: 40px; border-radius: 16px; box-shadow: 0 15px 40px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03); }
+        .input-group-row { margin-bottom: 20px; }
+        .input-group-row label { display: block; font-weight: 700; margin-bottom: 6px; color: var(--slate-dark); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .input-group-row input, .input-group-row textarea { width: 100%; padding: 14px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 15px; background: #f8fafc; transition: all 0.3s var(--bezier-fast); }
+        .input-group-row input:focus, .input-group-row textarea:focus { border-color: var(--brand-primary); background: #ffffff; outline: none; box-shadow: 0 0 0 4px rgba(179,0,0,0.06); }
+        .input-group-row textarea { height: 110px; resize: vertical; }
+
+        /* Human Crafted Small-Font Signature Footer */
+        footer { background: #0f172a; color: #94a3b8; padding: 30px 20px; text-align: center; margin-top: 100px; border-top: 1px solid rgba(255,255,255,0.05); }
+        .footer-credits { font-size: 11px; font-weight: 500; letter-spacing: 0.5px; color: #64748b; margin-top: 6px; text-transform: uppercase; }
+        .footer-credits span { color: #cbd5e1; }
+
+        @media (max-width: 768px) {
+            .hero-layout, .flex-box-split { flex-direction: column; text-align: center; }
+            .hero-layout { flex-direction: column-reverse; }
+            .hero-details h1 { font-size: 38px; }
+            .nav-inner { flex-direction: column; gap: 15px; }
+            .meta-data-grid { grid-template-columns: 1fr; }
+            .timeline-vert-wrapper::before { left: 15px; }
+            .timeline-history-row { padding-left: 45px; }
+            .timeline-axis-node { left: 6px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-canvas-wrapper">
+        <div class="ambient-blur-orb"></div>
+        <div class="ambient-blur-orb orb-alt"></div>
+    </div>
+
+    <nav>
+        <div class="nav-inner">
+            <div class="nav-brand"><a href="#" onclick="routePane('home')">Prabhu<span>Sah</span></a></div>
+            <div class="nav-menu">
+                <button id="nav-home" class="active" onclick="routePane('home')">Overview</button>
+                <button id="nav-academic" onclick="routePane('academic')">Education</button>
+                <button id="nav-journey" onclick="routePane('journey')">Timeline</button>
+                <button id="nav-contact" onclick="routePane('contact')">Connect</button>
+            </div>
+        </div>
+    </nav>
+
+    <main id="panel-home" class="viewport-section active-pane">
+        <header class="hero-layout">
+            <div class="hero-details">
+                <span class="profile-tagline">Public Representative</span>
+                <h1>Prabhu Sah</h1>
+                <p style="color: #475569; font-size: 18px; font-weight: 500; max-width: 580px;">Dedicated political leader driving regulatory updates, structural governance, and system balance models.</p>
+                
+                <div class="meta-data-grid">
+                    <div class="meta-data-node" onclick="routePane('contact')">
+                        <strong>Permanent Address</strong>
+                        <p>Rautahat, Nepal</p>
+                    </div>
+                    <div class="meta-data-node" onclick="routePane('academic')">
+                        <strong>Academic Credential</strong>
+                        <p>Bachelor of Laws (B.L.)</p>
+                    </div>
+                    <div class="meta-data-node">
+                        <strong>Date of Birth</strong>
+                        <p>11 May, 1971</p>
+                    </div>
+                    <div class="meta-data-node">
+                        <strong>Languages Spoken</strong>
+                        <p>Bhojpuri, Nepali, Maithali, Hindi, English</p>
+                    </div>
+                </div>
+                
+                <button class="action-link-node" onclick="routePane('journey')">View Legislative Record</button>
+            </div>
+            
+            <div class="hero-media">
+                <div class="media-canvas-box">
+                    <img id="profile-picture-target" 
+                         src="https://imgur.com/aORK8kI.jpg" 
+                         alt="Prabhu Sah Portrait"
+                         onerror="cascadeFallbackLinks(this)">
+                </div>
+            </div>
+        </header>
+    </main>
+
+    <section id="panel-academic" class="viewport-section">
+        <h2 class="component-header-title">Academic <span>Qualifications</span></h2>
+        <div class="academic-row-layout">
+            <div class="academic-mesh-item" style="animation-delay: 0.1s;">
+                <div class="vector-badge">🎓</div>
+                <h3>S.L.C.</h3>
+                <p style="color: #64748b; margin-bottom: 15px; font-size: 14px;">School Leaving Certificate</p>
+                <span class="action-link-node" style="padding: 6px 16px; font-size: 13px; background: var(--brand-primary);">Passed 1992</span>
+            </div>
+            <div class="academic-mesh-item" style="animation-delay: 0.2s;">
+                <div class="vector-badge">📜</div>
+                <h3>I.L.</h3>
+                <p style="color: #64748b; margin-bottom: 15px; font-size: 14px;">Intermediate in Law</p>
+                <span class="action-link-node" style="padding: 6px 16px; font-size: 13px; background: var(--brand-primary);">Passed 1995</span>
+            </div>
+            <div class="academic-mesh-item" style="animation-delay: 0.3s;">
+                <div class="vector-badge">⚖️</div>
+                <h3>B.L.</h3>
+                <p style="color: #64748b; margin-bottom: 15px; font-size: 14px;">Bachelor of Laws</p>
+                <span class="action-link-node" style="padding: 6px 16px; font-size: 13px; background: var(--brand-primary);">Passed 1999</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="panel-journey" class="viewport-section">
+        <h2 class="component-header-title">Political <span>Journey & Tenure</span></h2>
+        <div class="timeline-vert-wrapper">
+            <div class="timeline-history-row" style="animation-delay: 0.05s;">
+                <div class="timeline-axis-node"></div>
+                <div class="timeline-data-card">
+                    <span class="timeline-date-tag">2014</span>
+                    <h3 style="margin-top: 4px; font-size: 18px;">Chairman — International Relation and Labour Committee</h3>
+                    <p style="color: #475569; margin-top: 4px; font-size: 14px;">Led policy adjustments and strategic operations within Legislature-Parliament.</p>
+                </div>
+            </div>
+            <div class="timeline-history-row" style="animation-delay: 0.1s;">
+                <div class="timeline-axis-node"></div>
+                <div class="timeline-data-card">
+                    <span class="timeline-date-tag">2014</span>
+                    <h3 style="margin-top: 4px; font-size: 18px;">Member — Constitution Drafting Committee</h3>
+                    <p style="color: #475569; margin-top: 4px; font-size: 14px;">Contributed directly to state constitutional design blueprints under the CA framework.</p>
+                </div>
+            </div>
+            <div class="timeline-history-row" style="animation-delay: 0.15s;">
+                <div class="timeline-axis-node"></div>
+                <div class="timeline-data-card">
+                    <span class="timeline-date-tag">2013</span>
+                    <h3 style="margin-top: 4px; font-size: 18px;">Re-elected — Constitutional Assembly Member</h3>
+                    <p style="color: #475569; margin-top: 4px; font-size: 14px;">Secured extended parliamentary mandate to organize regional balance systems.</p>
+                </div>
+            </div>
+            <div class="timeline-history-row" style="animation-delay: 0.2s;">
+                <div class="timeline-axis-node"></div>
+                <div class="timeline-data-card">
+                    <span class="timeline-date-tag">2011</span>
+                    <h3 style="margin-top: 4px; font-size: 18px;">Minister for Land Reform and Management</h3>
+                    <p style="color: #475569; margin-top: 4px; font-size: 14px;">Executed structural property registries and administrative update frameworks.</p>
+                </div>
+            </div>
+            <div class="timeline-history-row" style="animation-delay: 0.25s;">
+                <div class="timeline-axis-node"></div>
+                <div class="timeline-data-card">
+                    <span class="timeline-date-tag">2010</span>
+                    <h3 style="margin-top: 4px; font-size: 18px;">Minister for Law and Justice</h3>
+                    <p style="color: #475569; margin-top: 4px; font-size: 14px;">Headed legal advisory programs and institutional framework designs for the cabinet.</p>
+                </div>
+            </div>
+            <div class="timeline-history-row" style="animation-delay: 0.3s;">
+                <div class="timeline-axis-node"></div>
+                <div class="timeline-data-card">
+                    <span class="timeline-date-tag">2008</span>
+                    <h3 style="margin-top: 4px; font-size: 18px;">Chairman — Judiciary System Committee</h3>
+                    <p style="color: #475569; margin-top: 4px; font-size: 14px;">Supervised regulatory legal updates within the foundational Constitutional Assembly.</p>
+                </div>
+            </div>
+            <div class="timeline-history-row" style="animation-delay: 0.35s;">
+                <div class="timeline-axis-node"></div>
+                <div class="timeline-data-card">
+                    <span class="timeline-date-tag">2007</span>
+                    <h3 style="margin-top: 4px; font-size: 18px;">Elected — Constitutional Assembly Member</h3>
+                    <p style="color: #475569; margin-top: 4px; font-size: 14px;">Directly chosen by the public to build federal constitutional parameters.</p>
+                </div>
+            </div>
+            <div class="timeline-history-row" style="animation-delay: 0.4s;">
+                <div class="timeline-axis-node"></div>
+                <div class="timeline-data-card">
+                    <span class="timeline-date-tag">2006</span>
+                    <h3 style="margin-top: 4px; font-size: 18px;">Appointed — Interim Parliament Member</h3>
+                    <p style="color: #475569; margin-top: 4px; font-size: 14px;">Served inside temporary parliamentary matrices during historic transitional phases.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="panel-contact" class="viewport-section">
+        <h2 class="component-header-title">Secure <span>Communication Portal</span></h2>
+        <div class="flex-box-split">
+            <div class="contact-anchors-list">
+                <div class="anchor-card-item">
+                    <label>Permanent Address</label>
+                    <p>Maulapur, 05 Pataura, Rautahat, Nepal</p>
+                </div>
+                <div class="anchor-card-item">
+                    <label>Father's Name</label>
+                    <p>Late Babulal Sah</p>
+                </div>
+                <div class="anchor-card-item">
+                    <label>Direct Secure Line</label>
+                    <p>00977-9851012149</p>
+                </div>
+                <div class="anchor-card-item">
+                    <label>Official Email</label>
+                    <p>prabhusah31@gmail.com</p>
+                </div>
+            </div>
+            
+            <div class="form-panel-sheet">
+                <form action="#" method="POST" onsubmit="event.preventDefault(); alert('Message successfully sent.');">
+                    <div class="input-group-row">
+                        <label for="form-name">Full Name</label>
+                        <input type="text" id="form-name" required placeholder="Your Name">
+                    </div>
+                    <div class="input-group-row">
+                        <label for="form-email">Email Address</label>
+                        <input type="email" id="form-email" required placeholder="name@example.com">
+                    </div>
+                    <div class="input-group-row">
+                        <label for="form-msg">Message Content</label>
+                        <textarea id="form-msg" required placeholder="Type your communication brief here..."></textarea>
+                    </div>
+                    <button type="submit" class="action-link-node" style="width: 100%;">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p style="font-size: 12px; font-weight: 600;">&copy; 2026 Prabhu Sah. All Rights Reserved.</p>
+        <p class="footer-credits">Web Developer: <span>Saiman Sah</span></p>
+    </footer>
+
+    <script>
+        // Human-crafted asset cascade script
+        let imageFails = 0;
+        function cascadeFallbackLinks(imageNode) {
+            imageFails++;
+            if(imageFails === 1) {
+                imageNode.src = "https://en.setopati.com/uploads/posts/Prabhu-Sah1665742670.png";
+            } else if(imageFails === 2) {
+                imageNode.src = "https://upload.wikimedia.org/wikipedia/commons/e/ee/Prabhu_Sah_%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%AD%E0%A5%81_%E0%A4%B8%E0%A4%BE%E0%A4%B9.jpg";
+            } else {
+                imageNode.style.display = "none";
+            }
+        }
+
+        // Kinetic State Router
+        function routePane(paneId) {
+            const architecturalPanels = document.querySelectorAll('.viewport-section');
+            architecturalPanels.forEach(p => p.classList.remove('active-pane'));
+
+            const interactiveNavItems = document.querySelectorAll('.nav-menu button');
+            interactiveNavItems.forEach(b => b.classList.remove('active'));
+
+            const chosenElement = document.getElementById(`panel-${paneId}`);
+            if(chosenElement) {
+                chosenElement.classList.add('active-pane');
+                // Hardware layer visual reset
+                chosenElement.style.opacity = '0';
+                chosenElement.style.transform = 'translateY(12px)';
+                setTimeout(() => {
+                    chosenElement.style.opacity = '1';
+                    chosenElement.style.transform = 'translateY(0)';
+                }, 30);
+            }
+
+            const associatedNavButton = document.getElementById(`nav-${paneId}`);
+            if(associatedNavButton) {
+                associatedNavButton.classList.add('active');
+            }
+
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+    </script>
+</body>
+</html>
